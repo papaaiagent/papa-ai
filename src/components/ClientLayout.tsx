@@ -35,24 +35,20 @@ export function ClientLayout({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Link href="/" passHref legacyBehavior>
-                <SidebarMenuButton isActive={pathname === '/'} asChild tooltip="Chat">
-                  <a>
-                    <MessageSquare />
-                    <span>AI Chat</span>
-                  </a>
-                </SidebarMenuButton>
-              </Link>
+              <SidebarMenuButton isActive={pathname === '/'} asChild tooltip="Chat">
+                <Link href="/">
+                  <MessageSquare />
+                  <span>AI Chat</span>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <Link href="/size-detector" passHref legacyBehavior>
-                <SidebarMenuButton isActive={pathname === '/size-detector'} asChild tooltip="Size Detector">
-                  <a>
-                    <Camera />
-                    <span>Size Detector</span>
-                  </a>
-                </SidebarMenuButton>
-              </Link>
+              <SidebarMenuButton isActive={pathname === '/size-detector'} asChild tooltip="Size Detector">
+                <Link href="/size-detector">
+                  <Camera />
+                  <span>Size Detector</span>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
