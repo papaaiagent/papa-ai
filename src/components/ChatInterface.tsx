@@ -1,6 +1,6 @@
 'use client';
 
-import { getChartAnalysis } from '@/lib/actions';
+import { getChartAnalysis, getChatResponse } from '@/lib/actions';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -50,7 +50,7 @@ export function ChatInterface() {
 
   const handleSendMessage = async (e: FormEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() || isSending) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -61,17 +61,27 @@ export function ChatInterface() {
     setInput('');
     setIsSending(true);
 
-    // This is a placeholder for a generic chat AI call.
-    // For now, it just gives a canned response.
-    setTimeout(() => {
-        const aiMessage: Message = {
-            id: (Date.now() + 1).toString(),
-            role: 'assistant',
-            content: "I can answer your questions, help with analyzing charts or detecting dress sizes. Please upload a chart image or try the Size Detector feature.",
-        };
-        setMessages((prev) => [...prev, aiMessage]);
-        setIsSending(false);
-    }, 1000);
+    const result = await getChatResponse(userMessage.content as string);
+
+    let aiContent;
+    if (result.success) {
+      aiContent = result.response;
+    } else {
+      aiContent = `Error: ${result.error}`;
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: result.error,
+      });
+    }
+
+    const aiMessage: Message = {
+      id: (Date.now() + 1).toString(),
+      role: 'assistant',
+      content: aiContent,
+    };
+    setMessages((prev) => [...prev, aiMessage]);
+    setIsSending(false);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
