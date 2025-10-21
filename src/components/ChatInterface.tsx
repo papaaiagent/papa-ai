@@ -67,7 +67,7 @@ export function ChatInterface() {
         const aiMessage: Message = {
             id: (Date.now() + 1).toString(),
             role: 'assistant',
-            content: "I can help with analyzing charts or detecting dress sizes. Please upload a chart image or try the Size Detector feature.",
+            content: "I can answer your questions, help with analyzing charts or detecting dress sizes. Please upload a chart image or try the Size Detector feature.",
         };
         setMessages((prev) => [...prev, aiMessage]);
         setIsSending(false);
@@ -149,7 +149,7 @@ export function ChatInterface() {
             <div className="text-center text-muted-foreground mt-8">
               <Sparkles className="mx-auto h-12 w-12 mb-4" />
               <h2 className="text-xl font-semibold">Welcome to VisualSizeAI</h2>
-              <p>Ask me anything, upload a chart for analysis, or use my voice input.</p>
+              <p>Ask me anything, upload a chart for analysis, or use my voice input. I am Papa, your personal AI assistant.</p>
             </div>
           )}
           {messages.map((message) => (

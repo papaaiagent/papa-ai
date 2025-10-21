@@ -19,7 +19,7 @@ import {
 
 export function ClientLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const pageTitle = pathname === '/' ? 'AI Chat' : 'Size Detector';
+  const pageTitle = pathname === '/' ? 'Papa' : 'Size Detector';
 
   return (
     <SidebarProvider>
@@ -35,10 +35,10 @@ export function ClientLayout({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive={pathname === '/'} asChild tooltip="Chat">
+              <SidebarMenuButton isActive={pathname === '/'} asChild tooltip="Papa">
                 <Link href="/">
                   <MessageSquare />
-                  <span>AI Chat</span>
+                  <span>Papa</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
