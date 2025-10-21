@@ -13,6 +13,7 @@ import {z} from 'genkit';
 
 const GenerateChatResponseInputSchema = z.object({
   message: z.string().describe('The user\'s message.'),
+  language: z.string().describe('The language to respond in (e.g., "en", "or").'),
 });
 export type GenerateChatResponseInput = z.infer<typeof GenerateChatResponseInputSchema>;
 
@@ -29,7 +30,8 @@ const prompt = ai.definePrompt({
   name: 'generateChatResponsePrompt',
   input: {schema: GenerateChatResponseInputSchema},
   output: {schema: GenerateChatResponseOutputSchema},
-  prompt: `You are Papa, a friendly and helpful AI assistant. Your goal is to provide accurate and concise answers to user questions in both English and Odia. Respond in the language the user uses.
+  prompt: `You are Papa, a friendly and helpful AI assistant. Your goal is to provide accurate and concise answers to user questions. 
+  Respond in the language specified, which is '{{language}}'. The language codes are 'en' for English and 'or' for Odia.
   If a question is about analyzing charts or detecting dress sizes, gently guide them to use the specific features for those tasks.
   
   User's question: {{{message}}}

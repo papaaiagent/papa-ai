@@ -3,10 +3,11 @@
 import { useState, useEffect, useRef } from 'react';
 
 interface SpeechRecognitionOptions {
+  language?: string;
   onSpeechEnd?: (transcript: string) => void;
 }
 
-export const useSpeechRecognition = ({ onSpeechEnd }: SpeechRecognitionOptions = {}) => {
+export const useSpeechRecognition = ({ language = 'en-US', onSpeechEnd }: SpeechRecognitionOptions = {}) => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -22,10 +23,14 @@ export const useSpeechRecognition = ({ onSpeechEnd }: SpeechRecognitionOptions =
       return;
     }
 
+    if (recognitionRef.current) {
+        recognitionRef.current.stop();
+    }
+
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = 'or-IN';
+    recognition.lang = language;
 
     recognition.onresult = (event) => {
       let finalTranscript = '';
@@ -42,7 +47,7 @@ export const useSpeechRecognition = ({ onSpeechEnd }: SpeechRecognitionOptions =
     };
 
     recognition.onend = () => {
-      if (onSpeechEnd) {
+      if (onSpeechEnd && transcript) {
         onSpeechEnd(transcript);
       }
       setIsListening(false);
@@ -56,22 +61,35 @@ export const useSpeechRecognition = ({ onSpeechEnd }: SpeechRecognitionOptions =
     recognitionRef.current = recognition;
 
     return () => {
-      recognition.stop();
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
+        }
     };
-  }, [onSpeechEnd, transcript]);
+  }, [language, onSpeechEnd, transcript]);
 
   const startListening = () => {
     if (recognitionRef.current && !isListening) {
       setTranscript('');
-      recognitionRef.current.start();
-      setIsListening(true);
+      try {
+        recognitionRef.current.start();
+        setIsListening(true);
+      } catch (error) {
+          console.error("Error starting speech recognition:", error);
+          // This can happen if start() is called again before it has fully stopped.
+          setIsListening(false);
+      }
     }
   };
 
   const stopListening = () => {
     if (recognitionRef.current && isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
+        try {
+            recognitionRef.current.stop();
+            setIsListening(false);
+        } catch (error) {
+            console.error("Error stopping speech recognition:", error);
+            setIsListening(false);
+        }
     }
   };
 

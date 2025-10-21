@@ -11,6 +11,7 @@ import { Paperclip, Mic, Send, Sparkles, User } from 'lucide-react';
 import Image from 'next/image';
 import { useRef, useState, useEffect, type FormEvent } from 'react';
 import { ScrollArea } from './ui/scroll-area';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Message {
   id: string;
@@ -24,9 +25,12 @@ export function ChatInterface() {
   const [isSending, setIsSending] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { language } = useLanguage();
+  const { t } = useLanguage();
 
   const { toast } = useToast();
   const { isListening, transcript, startListening, stopListening } = useSpeechRecognition({
+    language: language === 'or' ? 'or-IN' : 'en-US',
     onSpeechEnd: (text) => {
       setInput(text);
       stopListening();
@@ -61,7 +65,7 @@ export function ChatInterface() {
     setInput('');
     setIsSending(true);
 
-    const result = await getChatResponse(userMessage.content as string);
+    const result = await getChatResponse(userMessage.content as string, language);
 
     let aiContent;
     if (result.success) {
@@ -70,7 +74,7 @@ export function ChatInterface() {
       aiContent = `Error: ${result.error}`;
       toast({
         variant: 'destructive',
-        title: 'Error',
+        title: t('error'),
         description: result.error,
       });
     }
@@ -91,8 +95,8 @@ export function ChatInterface() {
     if (!file.type.startsWith('image/')) {
       toast({
         variant: 'destructive',
-        title: 'Invalid File Type',
-        description: 'Please upload an image file.',
+        title: t('invalidFileTypeTitle'),
+        description: t('invalidFileTypeDescription'),
       });
       return;
     }
@@ -106,7 +110,7 @@ export function ChatInterface() {
         role: 'user',
         content: (
           <div className="flex flex-col gap-2">
-            <p>Please analyze this chart:</p>
+            <p>{t('analyzeChart')}</p>
             <Image
               src={dataUri}
               alt="Uploaded chart"
@@ -158,8 +162,8 @@ export function ChatInterface() {
           {messages.length === 0 && (
             <div className="text-center text-muted-foreground mt-8">
               <Sparkles className="mx-auto h-12 w-12 mb-4" />
-              <h2 className="text-xl font-semibold">Welcome to VisualSizeAI</h2>
-              <p>Ask me anything, upload a chart for analysis, or use my voice input. I am Papa, your personal AI assistant.</p>
+              <h2 className="text-xl font-semibold">{t('welcomeTitle')}</h2>
+              <p>{t('welcomeMessage')}</p>
             </div>
           )}
           {messages.map((message) => (
@@ -217,7 +221,7 @@ export function ChatInterface() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={isListening ? 'Listening...' : 'Type a message or upload a file...'}
+            placeholder={isListening ? t('listening') : t('typeMessage')}
             className="pr-28 pl-12 h-12 text-base"
             disabled={isSending}
           />
@@ -228,7 +232,7 @@ export function ChatInterface() {
               size="icon"
               onClick={() => fileInputRef.current?.click()}
               disabled={isSending}
-              aria-label="Attach file"
+              aria-label={t('attachFile')}
             >
               <Paperclip className="w-5 h-5" />
             </Button>
@@ -247,11 +251,11 @@ export function ChatInterface() {
               size="icon"
               onClick={toggleListening}
               disabled={isSending}
-              aria-label="Use voice"
+              aria-label={t('useVoice')}
             >
               <Mic className={cn("w-5 h-5", isListening && "text-destructive")} />
             </Button>
-            <Button type="submit" size="icon" disabled={!input.trim() || isSending} aria-label="Send message">
+            <Button type="submit" size="icon" disabled={!input.trim() || isSending} aria-label={t('sendMessage')}>
               <Send className="w-5 h-5" />
             </Button>
           </div>

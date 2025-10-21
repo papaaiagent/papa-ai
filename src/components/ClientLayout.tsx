@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Camera, Eye, MessageSquare } from 'lucide-react';
+import { Camera, Eye, MessageSquare, Languages } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 import {
   Sidebar,
@@ -15,11 +16,18 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  SidebarFooter
 } from '@/components/ui/sidebar';
+import { Button } from './ui/button';
 
 export function ClientLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const pageTitle = pathname === '/' ? 'Papa' : 'Size Detector';
+  const { t, setLanguage, language } = useLanguage();
+  const pageTitle = pathname === '/' ? t('papa') : t('sizeDetector');
+  
+  const toggleLanguage = () => {
+    setLanguage(language === 'en' ? 'or' : 'en');
+  };
 
   return (
     <SidebarProvider>
@@ -35,23 +43,29 @@ export function ClientLayout({ children }: { children: ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive={pathname === '/'} asChild tooltip="Papa">
+              <SidebarMenuButton isActive={pathname === '/'} asChild tooltip={t('papa')}>
                 <Link href="/">
                   <MessageSquare />
-                  <span>Papa</span>
+                  <span>{t('papa')}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive={pathname === '/size-detector'} asChild tooltip="Size Detector">
+              <SidebarMenuButton isActive={pathname === '/size-detector'} asChild tooltip={t('sizeDetector')}>
                 <Link href="/size-detector">
                   <Camera />
-                  <span>Size Detector</span>
+                  <span>{t('sizeDetector')}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
+        <SidebarFooter>
+            <Button variant="ghost" onClick={toggleLanguage} className="w-full justify-start gap-2">
+                <Languages className="w-4 h-4"/>
+                <span className='group-data-[collapsible=icon]:hidden'>{language === 'en' ? 'Odia' : 'English'}</span>
+            </Button>
+        </SidebarFooter>
       </Sidebar>
       <div className="flex flex-col min-h-screen w-full peer-data-[state=collapsed]:peer-data-[collapsible=icon]:pl-[--sidebar-width-icon] peer-data-[state=expanded]:peer-data-[collapsible=icon]:pl-[--sidebar-width-icon] md:pl-[--sidebar-width] peer-data-[collapsible=offcanvas]:pl-0 transition-[padding] ease-linear duration-200">
         <SidebarInset className="bg-background flex flex-col flex-1">

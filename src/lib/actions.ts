@@ -27,9 +27,9 @@ export async function getDressSize(photoDataUri: string) {
   }
 }
 
-export async function getChatResponse(message: string) {
+export async function getChatResponse(message: string, language: string) {
   try {
-    const result = await generateChatResponse({ message });
+    const result = await generateChatResponse({ message, language });
     return { success: true, response: result.response };
   } catch (error) {
     console.error('Error in getChatResponse:', error);

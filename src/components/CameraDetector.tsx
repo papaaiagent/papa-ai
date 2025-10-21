@@ -8,6 +8,7 @@ import { Camera, CameraOff, Loader2, Sparkles, Ruler } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Progress } from './ui/progress';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export function CameraDetector() {
   const [isCameraOn, setIsCameraOn] = useState(false);
@@ -17,6 +18,7 @@ export function CameraDetector() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const startCamera = async () => {
     try {
@@ -31,8 +33,8 @@ export function CameraDetector() {
       console.error("Error accessing camera: ", err);
       toast({
         variant: 'destructive',
-        title: 'Camera Error',
-        description: 'Could not access the camera. Please check permissions.',
+        title: t('cameraErrorTitle'),
+        description: t('cameraErrorDescription'),
       });
     }
   };
@@ -73,8 +75,8 @@ export function CameraDetector() {
         } else {
           toast({
             variant: 'destructive',
-            title: 'Analysis Failed',
-            description: error || 'Could not determine the dress size.',
+            title: t('analysisFailedTitle'),
+            description: error || t('analysisFailedDescription'),
           });
         }
       }
@@ -87,10 +89,10 @@ export function CameraDetector() {
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2">
             <Ruler className="text-primary"/>
-            Dress Size Detector
+            {t('dressSizeDetectorTitle')}
         </CardTitle>
         <CardDescription>
-          Position yourself in the frame and capture a photo. Our AI will estimate the dress size.
+          {t('dressSizeDetectorDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -105,13 +107,13 @@ export function CameraDetector() {
           {!isCameraOn && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground">
               <CameraOff className="w-16 h-16 mb-4" />
-              <p>Camera is off</p>
+              <p>{t('cameraOff')}</p>
             </div>
           )}
            {isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm">
               <Loader2 className="w-12 h-12 animate-spin text-primary mb-4" />
-              <p className="text-lg">Analyzing image...</p>
+              <p className="text-lg">{t('analyzingImage')}</p>
             </div>
           )}
         </div>
@@ -122,25 +124,25 @@ export function CameraDetector() {
             <>
                 <Button onClick={capturePhoto} disabled={isLoading} className="w-full sm:w-auto">
                     <Sparkles className="mr-2" />
-                    {isLoading ? "Analyzing..." : "Detect Size"}
+                    {isLoading ? t('analyzing') : t('detectSize')}
                 </Button>
                 <Button variant="outline" onClick={stopCamera} className="w-full sm:w-auto">
                     <CameraOff className="mr-2" />
-                    Turn Off Camera
+                    {t('turnOffCamera')}
                 </Button>
             </>
         ) : (
           <Button onClick={startCamera} className="w-full">
             <Camera className="mr-2" />
-            Start Camera
+            {t('startCamera')}
           </Button>
         )}
       </CardFooter>
       {result && (
         <CardFooter className="flex-col items-center justify-center p-6 border-t bg-secondary/50">
-            <CardTitle className="font-headline text-2xl mb-2">Estimated Size: {result.size}</CardTitle>
+            <CardTitle className="font-headline text-2xl mb-2">{t('estimatedSize')}: {result.size}</CardTitle>
             <div className="w-full max-w-xs text-center">
-                <p className="text-sm text-muted-foreground mb-1">Confidence</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('confidence')}</p>
                 <Progress value={result.confidence * 100} className="h-2"/>
                 <p className="text-xs font-bold mt-1">{Math.round(result.confidence * 100)}%</p>
             </div>
