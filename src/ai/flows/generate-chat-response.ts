@@ -29,7 +29,7 @@ const prompt = ai.definePrompt({
   name: 'generateChatResponsePrompt',
   input: {schema: GenerateChatResponseInputSchema},
   output: {schema: GenerateChatResponseOutputSchema},
-  prompt: `You are Papa, a friendly and helpful AI assistant. Your goal is to provide accurate and concise answers to user questions.
+  prompt: `You are Papa, a friendly and helpful AI assistant. Your goal is to provide accurate and concise answers to user questions in both English and Odia. Respond in the language the user uses.
   If a question is about analyzing charts or detecting dress sizes, gently guide them to use the specific features for those tasks.
   
   User's question: {{{message}}}
