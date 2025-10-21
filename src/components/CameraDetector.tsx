@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Camera, CameraOff, Loader2, Sparkles, Ruler } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Progress } from './ui/progress';
+import { cn } from '@/lib/utils';
 
 export function CameraDetector() {
   const [isCameraOn, setIsCameraOn] = useState(false);
